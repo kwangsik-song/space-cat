@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="google" content="notranslate">
+    <!-- The colour of what a phone shows around the page. -->
+    <meta name="theme-color" content="#05061a">
     <title>우주만 한 고양이</title>
     <!-- For those who have the link: search engines are asked to leave the page out. -->
     <meta name="robots" content="noindex">
@@ -25,73 +27,99 @@
       <h1>우주만 한 고양이</h1>
       <div id="way"><div id="gone"></div><div id="cat"></div></div>
       <p id="message">밤하늘을 펼치는 중</p>
-      <button id="go-on" hidden>그래도 열기</button>
     </div>
 
     <script>
       const canvas = document.getElementById("game");
       const loading = document.getElementById("loading");
       const message = document.getElementById("message");
-      const goOn = document.getElementById("go-on");
 
-      // A screen with very fine pixels does not get more of them than this: the pixels of the game are far larger.
-      const MOST_LINES = 1440;
+      // By a finger: a phone or a tablet. PageIsTouched in BrowserPage.jslib asks the same.
+      const isTouched = window.matchMedia("(pointer: coarse)").matches;
+
+      // A screen with very fine pixels does not get more of them than this: the pixels of the game are far larger. For a phone it
+      // is the whole picture that counts, however it is held. That is about two and a half pixels in every point of it.
+      const MOST_LINES = 1440, MOST_PIXELS_ON_PHONES = 1600000;
 
       function pixelRatio() {
-        const lines = Math.max(1, window.innerHeight * window.devicePixelRatio);
-        return window.devicePixelRatio * Math.min(1, MOST_LINES / lines);
+        const width = Math.max(1, window.innerWidth * window.devicePixelRatio), height = Math.max(1, window.innerHeight * window.devicePixelRatio);
+        const share = isTouched ? Math.sqrt(MOST_PIXELS_ON_PHONES / (width * height)) : MOST_LINES / height;
+        return window.devicePixelRatio * Math.min(1, share);
       }
 
+      // The cat fights alone for minutes. A phone that nobody touches would switch its screen off meanwhile. The browser forgets
+      // this wish whenever the page is out of sight.
+      function stayAwake() {
+        if (isTouched && navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").catch(() => { });
+      }
+
+      // For phones there is the same game with pictures and music that take less memory. The pictures stay packed, and the graphics chip has
+      // to know how to read them. That of nearly every phone does. WebBuild fills in the name of the file.
+      const dataForAll = "Build/2b0e9d7b299782cebf65639f1a70c979.data.unityweb", dataForPhones = "Build/90e7dc2fa8d64355e1738648e6ec95dd.data.unityweb";
+
+      function knowsPackedPictures() {
+        const screen = document.createElement("canvas").getContext("webgl2");
+        const does = Boolean(screen && screen.getExtension("WEBGL_compressed_texture_astc"));
+        if (screen) screen.getExtension("WEBGL_lose_context")?.loseContext();
+        return does;
+      }
+
+      const data = isTouched && dataForPhones && knowsPackedPictures() ? dataForPhones : dataForAll;
+
+      // It does not go on, and why. A touch opens the page again. The first reason counts: more may follow from it.
       function stop(text) {
+        if (loading.classList.contains("stopped")) return;
         loading.classList.add("stopped");
         loading.hidden = false;
         message.textContent = text;
+        loading.addEventListener("click", () => location.reload());
       }
+
+      // The browser can take the graphics chip away from a page that lay behind another one for long, above all on a phone. Nothing
+      // is drawn any more then. The game has saved itself before that, so it only has to be opened again. That is left to the
+      // player: a page that opens itself again and again would be worse than one that waits.
+      canvas.addEventListener("webglcontextlost", () => stop("브라우저가 그림 그리기를 멈췄습니다. 화면을 누르면 게임을 다시 엽니다. 하던 게임은 저장되어 있습니다."));
 
       const config = {
         arguments: [],
-        dataUrl: "Build/322a658519fd80b27f570aa31459b01d.data.unityweb",
-        frameworkUrl: "Build/b08480667739a1ba0a61eacfb66c593f.framework.js.unityweb",
-        codeUrl: "Build/992b439d44d62c3be35359187bf96cdd.wasm.unityweb",
+        dataUrl: data,
+        frameworkUrl: "Build/05c2e7bd029461543d395551057299c6.framework.js.unityweb",
+        codeUrl: "Build/a58cc96be6eebefd32224d15e3cdcf57.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "HD2D Survivor Prototype",
         // A file that changes gets another name, so what the browser has kept is never out of date and need not be asked for.
         cacheControl: () => "immutable",
         // Not the number of a version: whenever this changes, the browser throws away what it has kept of the version before.
-        productVersion: "322a658519fd80b27f570aa31459b01d.data.unityweb",
+        productVersion: data,
         devicePixelRatio: pixelRatio(),
         showBanner: (text, type) => {
           console.log(text);
-          if (type === "error") stop("게임을 열다가 문제가 생겼습니다. 새로 고침을 해 주세요.");
+          if (type === "error") stop("게임을 열다가 문제가 생겼습니다. 화면을 누르면 다시 엽니다.");
         },
       };
 
       function load() {
         message.textContent = "밤하늘을 펼치는 중";
         const script = document.createElement("script");
-        script.src = "Build/43a32f38e0696af0ff2158755d6f5644.loader.js";
-        script.onerror = () => stop("게임 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고침을 해 주세요.");
+        script.src = "Build/fdf760ce5558760f0131f3d7f83e257d.loader.js";
+        script.onerror = () => stop("게임 파일을 받지 못했습니다. 인터넷 연결을 확인하고 화면을 누르면 다시 엽니다.");
         script.onload = () => createUnityInstance(canvas, config, progress => loading.style.setProperty("--progress", progress))
           .then(game => {
             loading.hidden = true;
+            stayAwake();
+            document.addEventListener("visibilitychange", stayAwake);
             window.addEventListener("resize", () => { game.Module.devicePixelRatio = pixelRatio(); });
           })
           .catch(problem => {
             console.error(problem);
-            stop("이 브라우저에서는 게임을 열 수 없습니다. 최신 크롬이나 엣지에서 열어 주세요.");
+            stop(isTouched ? "여기서는 게임을 열 수 없습니다. 아이폰은 iOS 16.4부터, 안드로이드 폰은 최신 크롬에서 열립니다."
+              : "이 브라우저에서는 게임을 열 수 없습니다. 최신 크롬이나 엣지에서 열어 주세요.");
           });
         document.body.appendChild(script);
       }
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Made for a keyboard and a mouse, and too large for the memory of many phones.
-        message.textContent = "컴퓨터에서 하도록 만든 게임입니다.";
-        goOn.hidden = false;
-        goOn.onclick = () => { goOn.hidden = true; load(); };
-      } else {
-        load();
-      }
+      load();
     </script>
   </body>
 </html>
