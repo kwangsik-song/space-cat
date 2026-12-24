@@ -50,16 +50,16 @@
 
       const config = {
         arguments: [],
-        dataUrl: "Build/2f99282fe41e4faa170b2fcf152f91ea.data.unityweb",
+        dataUrl: "Build/c2fd38da6b647d6ac8a947f4a59a3649.data.unityweb",
         frameworkUrl: "Build/7151519492c43f9a475411bb7d804b1e.framework.js.unityweb",
-        codeUrl: "Build/ff7bef1cd2cb2891a060a2dd33a9d68d.wasm.unityweb",
+        codeUrl: "Build/9230339d05279f702d27036805953e81.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "HD2D Survivor Prototype",
         // A file that changes gets another name, so what the browser has kept is never out of date and need not be asked for.
         cacheControl: () => "immutable",
         // Not the number of a version: whenever this changes, the browser throws away what it has kept of the version before.
-        productVersion: "2f99282fe41e4faa170b2fcf152f91ea.data.unityweb",
+        productVersion: "c2fd38da6b647d6ac8a947f4a59a3649.data.unityweb",
         devicePixelRatio: pixelRatio(),
         showBanner: (text, type) => {
           console.log(text);
@@ -70,7 +70,7 @@
       function load() {
         message.textContent = "밤하늘을 펼치는 중";
         const script = document.createElement("script");
-        script.src = "Build/7794038ff2b0287598e32b9509d53086.loader.js";
+        script.src = "Build/8bf25290741a9a6ba7dae9568cf53e5d.loader.js";
         script.onerror = () => stop("게임 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고침을 해 주세요.");
         script.onload = () => createUnityInstance(canvas, config, progress => loading.style.setProperty("--progress", progress))
           .then(game => {
