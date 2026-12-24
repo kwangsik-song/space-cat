@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google" content="notranslate">
+    <title>우주만 한 고양이</title>
+    <!-- For those who have the link: search engines are asked to leave the page out. -->
+    <meta name="robots" content="noindex">
+    <!-- The card that a messenger shows for the link. It wants the whole address of the picture. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="우주만 한 고양이">
+    <meta property="og:description" content="환생할 때마다 자라서 별에 닿기">
+    <meta property="og:image" content="https://kwangsik-song.github.io/space-cat/preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <canvas id="game" tabindex="-1"></canvas>
+
+    <div id="loading">
+      <h1>우주만 한 고양이</h1>
+      <div id="way"><div id="gone"></div><div id="cat"></div></div>
+      <p id="message">밤하늘을 펼치는 중</p>
+      <button id="go-on" hidden>그래도 열기</button>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("game");
+      const loading = document.getElementById("loading");
+      const message = document.getElementById("message");
+      const goOn = document.getElementById("go-on");
+
+      // A screen with very fine pixels does not get more of them than this: the pixels of the game are far larger.
+      const MOST_LINES = 1440;
+
+      function pixelRatio() {
+        const lines = Math.max(1, window.innerHeight * window.devicePixelRatio);
+        return window.devicePixelRatio * Math.min(1, MOST_LINES / lines);
+      }
+
+      function stop(text) {
+        loading.classList.add("stopped");
+        loading.hidden = false;
+        message.textContent = text;
+      }
+
+      const config = {
+        arguments: [],
+        dataUrl: "Build/69e0b45f99b91929e244eb644561fb07.data.unityweb",
+        frameworkUrl: "Build/7151519492c43f9a475411bb7d804b1e.framework.js.unityweb",
+        codeUrl: "Build/43f5bc09e4f72da35a1e46255b830436.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "HD2D Survivor Prototype",
+        productVersion: "0.1.0",
+        devicePixelRatio: pixelRatio(),
+        showBanner: (text, type) => {
+          console.log(text);
+          if (type === "error") stop("게임을 열다가 문제가 생겼습니다. 새로 고침을 해 주세요.");
+        },
+      };
+
+      function load() {
+        message.textContent = "밤하늘을 펼치는 중";
+        const script = document.createElement("script");
+        script.src = "Build/b50e650cf13f43f0ca869a9af5b108ad.loader.js";
+        script.onerror = () => stop("게임 파일을 받지 못했습니다. 인터넷 연결을 확인하고 새로 고침을 해 주세요.");
+        script.onload = () => createUnityInstance(canvas, config, progress => loading.style.setProperty("--progress", progress))
+          .then(game => {
+            loading.hidden = true;
+            window.addEventListener("resize", () => { game.Module.devicePixelRatio = pixelRatio(); });
+          })
+          .catch(problem => {
+            console.error(problem);
+            stop("이 브라우저에서는 게임을 열 수 없습니다. 최신 크롬이나 엣지에서 열어 주세요.");
+          });
+        document.body.appendChild(script);
+      }
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Made for a keyboard and a mouse, and too large for the memory of many phones.
+        message.textContent = "컴퓨터에서 하도록 만든 게임입니다.";
+        goOn.hidden = false;
+        goOn.onclick = () => { goOn.hidden = true; load(); };
+      } else {
+        load();
+      }
+    </script>
+  </body>
+</html>
