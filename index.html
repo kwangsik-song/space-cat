@@ -55,7 +55,7 @@
 
       // For phones there is the same game with pictures and music that take less memory. The pictures stay packed, and the graphics chip has
       // to know how to read them. That of nearly every phone does. WebBuild fills in the name of the file.
-      const dataForAll = "Build/2b0e9d7b299782cebf65639f1a70c979.data.unityweb", dataForPhones = "Build/90e7dc2fa8d64355e1738648e6ec95dd.data.unityweb";
+      const dataForAll = "Build/fac5dfe1b8845b767ef1a100fcb7a52b.data.unityweb", dataForPhones = "Build/7ee9aa1e926fe7bef3a73abf513f8615.data.unityweb";
 
       function knowsPackedPictures() {
         const screen = document.createElement("canvas").getContext("webgl2");
@@ -84,7 +84,7 @@
         arguments: [],
         dataUrl: data,
         frameworkUrl: "Build/05c2e7bd029461543d395551057299c6.framework.js.unityweb",
-        codeUrl: "Build/a58cc96be6eebefd32224d15e3cdcf57.wasm.unityweb",
+        codeUrl: "Build/ee14dc14c56d3ec43ee3831951b65e05.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "HD2D Survivor Prototype",
@@ -102,7 +102,7 @@
       function load() {
         message.textContent = "밤하늘을 펼치는 중";
         const script = document.createElement("script");
-        script.src = "Build/fdf760ce5558760f0131f3d7f83e257d.loader.js";
+        script.src = "Build/14eae478ab59840be64fe56a4e344eb7.loader.js";
         script.onerror = () => stop("게임 파일을 받지 못했습니다. 인터넷 연결을 확인하고 화면을 누르면 다시 엽니다.");
         script.onload = () => createUnityInstance(canvas, config, progress => loading.style.setProperty("--progress", progress))
           .then(game => {
