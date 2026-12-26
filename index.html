@@ -55,7 +55,7 @@
 
       // For phones there is the same game with pictures and music that take less memory. The pictures stay packed, and the graphics chip has
       // to know how to read them. That of nearly every phone does. WebBuild fills in the name of the file.
-      const dataForAll = "Build/fac5dfe1b8845b767ef1a100fcb7a52b.data.unityweb", dataForPhones = "Build/7ee9aa1e926fe7bef3a73abf513f8615.data.unityweb";
+      const dataForAll = "Build/fb0c4ce4166519dd01b753ebf74e257c.data.unityweb", dataForPhones = "Build/cb7ef6c67efdcd7b6bef5aaf1a6b3164.data.unityweb";
 
       function knowsPackedPictures() {
         const screen = document.createElement("canvas").getContext("webgl2");
@@ -84,7 +84,7 @@
         arguments: [],
         dataUrl: data,
         frameworkUrl: "Build/05c2e7bd029461543d395551057299c6.framework.js.unityweb",
-        codeUrl: "Build/ee14dc14c56d3ec43ee3831951b65e05.wasm.unityweb",
+        codeUrl: "Build/46aca7312297252e7f26bfc7de528125.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "HD2D Survivor Prototype",
@@ -102,7 +102,7 @@
       function load() {
         message.textContent = "밤하늘을 펼치는 중";
         const script = document.createElement("script");
-        script.src = "Build/14eae478ab59840be64fe56a4e344eb7.loader.js";
+        script.src = "Build/19eaff5e4f83c2b11cb31de48235ab49.loader.js";
         script.onerror = () => stop("게임 파일을 받지 못했습니다. 인터넷 연결을 확인하고 화면을 누르면 다시 엽니다.");
         script.onload = () => createUnityInstance(canvas, config, progress => loading.style.setProperty("--progress", progress))
           .then(game => {
@@ -119,7 +119,20 @@
         document.body.appendChild(script);
       }
 
+      // A tab that is opened again after days shows the page as the browser has kept it, and that one asks for the files of its own
+      // version. So it looks up what the server has now, while the game is being loaded: every version has other names for its files.
+      // It gives way only once, or a server that says now this and now that would keep everybody from playing.
+      async function giveWayToNewer() {
+        const version = dataForAll + config.codeUrl;
+        const answer = await fetch(location.href, { cache: "no-cache" }), page = await answer.text();
+        const isNewest = !answer.ok || (page.includes(dataForAll) && page.includes(config.codeUrl));
+        if (isNewest || loading.hidden || sessionStorage.getItem("gaveWay") === version) return;
+        sessionStorage.setItem("gaveWay", version);
+        location.reload();
+      }
+
       load();
+      giveWayToNewer().catch(() => { });      // without a connection it is played as it is
     </script>
   </body>
 </html>
